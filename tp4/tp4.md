@@ -1,7 +1,8 @@
 # TP4 — Apache Hive sur HDFS avec Hue (Docker)
 
+**Établissement :** Colombe Academy of Technology (CAT)  
 **Cours :** Big Data et analyse de données  
-**Niveau :** Licence 3 IAGE — ISI  
+**Niveau :** Master Data Science  
 **Année universitaire :** 2025-2026  
 **Version du document :** 1.3
 
@@ -15,7 +16,7 @@
 - comprendre le rôle du **metastore** (ici backed par **PostgreSQL**) et celui de **HiveServer2** pour l’exécution de requêtes SQL ;
 - préparer le **warehouse** Hive sur HDFS et **charger** des fichiers texte (TSV ou CSV) ;
 - créer des **tables** Hive (gérées ou externes) et exécuter des requêtes d’**agrégation** et de filtrage ;
-- (bonus) exprimer en **HiveQL** une logique équivalente au job MapReduce *TotalSalesByCategory* du TP2.
+- (bonus) exprimer en **HiveQL** une logique équivalente au job Python `total_sales_by_category` du TP2 (`mapreduce/python/`).
 
 Les fichiers de référence du dépôt pour ce TP se trouvent sous [`tp4/hadoop-hive-hue/`](hadoop-hive-hue/) : [`docker-compose.yml`](hadoop-hive-hue/docker-compose.yml), [`hue/hue.ini`](hadoop-hive-hue/hue/hue.ini) et [`Dockerfile.hive`](hadoop-hive-hue/Dockerfile.hive). Leur **contenu intégral** est également reproduit en **section 4** (copie à maintenir alignée sur le dépôt).
 
@@ -610,7 +611,7 @@ LIMIT 10;
 
 ### 9.4 Bonus — Comparaison avec le job MapReduce
 
-Le job Java [`TotalSalesByCategory.java`](../src/main/java/sn/ehmd/TotalSalesByCategory.java) agrège la somme des montants par catégorie. Comparez son résultat avec la requête HQL de la section 9.3.2.
+Le job Python Hadoop Streaming [`mapreduce/python/total_sales_by_category/`](../mapreduce/python/total_sales_by_category/) (mapper + `common/reducer_sum.py`) agrège la somme des montants par catégorie. Comparez son résultat avec la requête HQL de la section 9.3.2.
 
 ---
 
@@ -655,4 +656,4 @@ Un court rapport (PDF ou Markdown) contenant :
 
 ---
 
-*ISI — Institut supérieur d’informatique — Big Data et analyse de données — TP n°4*
+*Colombe Academy of Technology (CAT) — Big Data et analyse de données — Master Data Science — TP n°4*

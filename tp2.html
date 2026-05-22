@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>TP2 - Déploiement d’un cluster Hadoop 4 nœuds sur VirtualBox - ISI</title>
+  <title>TP2 - Déploiement d’un cluster Hadoop 4 nœuds sur VirtualBox - CAT</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -15,6 +15,7 @@
       --code-shell: #2ecc71;
       --code-xml: #5dade2;
       --code-java: #c678dd;
+      --code-python: #3776ab;
     }
     body {
       margin: 0 auto;
@@ -28,12 +29,12 @@
     }
     h1 {
       font-size: 18pt;
-      color: #1a3a5c;
+      color: #0d2d52;
       text-align: center;
       margin-top: 20px;
       margin-bottom: 10px;
       text-transform: uppercase;
-      border-bottom: 2px solid #1a3a5c;
+      border-bottom: 2px solid #0d2d52;
       padding-bottom: 10px;
     }
     .subtitle {
@@ -52,7 +53,7 @@
     }
     h2 {
       font-size: 14pt;
-      color: #1a3a5c;
+      color: #0d2d52;
       border-bottom: 1px solid #ccc;
       padding-bottom: 5px;
       margin-top: 30px;
@@ -60,7 +61,7 @@
     }
     h3 {
       font-size: 12pt;
-      color: #2c5282;
+      color: #1e5a8a;
       margin-top: 20px;
       margin-bottom: 10px;
     }
@@ -74,8 +75,9 @@
       vertical-align: middle;
       margin-left: 5px;
     }
-    .badge-hadoop { background-color: #e67e22; }
-    .badge-java { background-color: #e74c3c; }
+    .badge-hadoop { background-color: #2b7cd3; }
+    .badge-python { background-color: #3776ab; }
+    .badge-java { background-color: #6b7280; }
     .badge-ubuntu { background-color: #27ae60; }
     /* Blocs de code harmonisés (shell / XML / Java — lisibilité, bordures colorées) */
     pre {
@@ -113,6 +115,7 @@
     pre.java .ij-var { color: #9876aa; }
     pre.java .ij-str { color: #6a8759; }
     pre.java .ij-num { color: #6897bb; }
+    pre.python { border-left-color: var(--code-python); }
     code { font-family: 'JetBrains Mono', 'Consolas', 'Monaco', monospace; }
     table {
       width: 100%;
@@ -121,7 +124,7 @@
       font-size: 10pt;
     }
     th {
-      background-color: #1a3a5c;
+      background-color: #0d2d52;
       color: white;
       padding: 8px;
       text-align: left;
@@ -188,14 +191,14 @@
     }
     .top-nav a {
       text-decoration: none;
-      background: #1a3a5c;
+      background: #0d2d52;
       color: white;
       padding: 8px 14px;
       border-radius: 8px;
       font-size: 10pt;
       font-weight: 600;
     }
-    .top-nav a.secondary { background: #2c5282; }
+    .top-nav a.secondary { background: #1e5a8a; }
   </style>
 </head>
 <body>
@@ -209,7 +212,7 @@
 
   <div class="cover-line">
     <div class="logo-container">
-      <img src="logo.jpg" alt="Logo ISI" class="logo">
+      <img src="LOGO-CAT2.png" alt="Logo CAT" class="logo">
     </div>
 
     <h1>
@@ -224,10 +227,11 @@
     </div>
   </div>
 
-  <div class="subtitle">Cours : Big Data &amp; Analyse de données | Niveau : Licence 3 IAGE</div>
+  <div class="subtitle">Colombe Academy of Technology (CAT) | Cours : Big Data &amp; Analyse de données | Niveau : Master Data Science</div>
   <div class="meta-info">
-    Version du document : 1.0 — Hadoop <span class="badge badge-hadoop">3.4.3</span>
-    Java <span class="badge badge-java">21</span>
+    Version du document : 2.0 — Hadoop <span class="badge badge-hadoop">3.4.3</span>
+    Python <span class="badge badge-python">3</span>
+    Java <span class="badge badge-java">21</span> (runtime Hadoop)
     Ubuntu <span class="badge badge-ubuntu">24.04 LTS</span>
   </div>
 
@@ -252,7 +256,8 @@
     <thead><tr><th>Élément</th><th>Valeur</th></tr></thead>
     <tbody>
       <tr><td>Framework Big Data</td><td>Apache Hadoop 3.4.3</td></tr>
-      <tr><td>Java</td><td>OpenJDK 21</td></tr>
+      <tr><td>Runtime Hadoop</td><td>OpenJDK 21</td></tr>
+      <tr><td>Langage MapReduce (TP)</td><td>Python 3 (Hadoop Streaming)</td></tr>
       <tr><td>Système d’exploitation</td><td>Ubuntu 24.04 LTS</td></tr>
       <tr><td>Virtualisation</td><td>Oracle VirtualBox</td></tr>
       <tr><td>Architecture du cluster</td><td>1 NameNode + 3 DataNodes</td></tr>
@@ -488,134 +493,81 @@ hdfs dfsadmin -report</pre>
 2012-12-31	17:59	Corpus Christi	DVDs	441.61	Discover
 EOF</pre>
 
-  <h3>11.2 Projet Maven</h3>
-  <pre>mvn archetype:generate -DgroupId=sn.ehmd -DartifactId=wordcount -DarchetypeArtifactId=maven-archetype-quickstart -DinteractiveMode=false
-cd totalSales</pre>
+  <h3>11.2 Prérequis Python 3</h3>
+  <p>Les jobs MapReduce métier de ce TP utilisent <strong>Hadoop Streaming</strong> avec des scripts Python fournis dans le dépôt sous <code>mapreduce/python/</code>.</p>
+  <pre>sudo apt install -y python3
+chmod +x mapreduce/python/**/*.py</pre>
+  <p>Copiez le dossier <code>mapreduce/python/</code> sur le master (ou clonez le dépôt du cours) avant d’exécuter les jobs.</p>
 
-  <h3>11.3 pom.xml</h3>
-  <pre class="xml">&lt;?<span class="xml-tag">xml</span> <span class="xml-attr">version</span>=<span class="xml-str">"1.0"</span> <span class="xml-attr">encoding</span>=<span class="xml-str">"UTF-8"</span>?&gt;
-&lt;<span class="xml-tag">project</span> <span class="xml-attr">xmlns</span>=<span class="xml-str">"http://maven.apache.org/POM/4.0.0"</span>
-         <span class="xml-attr">xmlns:xsi</span>=<span class="xml-str">"http://www.w3.org/2001/XMLSchema-instance"</span>
-         <span class="xml-attr">xsi:schemaLocation</span>=<span class="xml-str">"http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"</span>&gt;
-&lt;<span class="xml-tag">modelVersion</span>&gt;4.0.0&lt;/<span class="xml-tag">modelVersion</span>&gt;
+  <h3>11.3 Mapper — CA par ville</h3>
+  <p>Fichier : <code>mapreduce/python/total_sales_by_city/mapper.py</code></p>
+  <pre class="python">#!/usr/bin/env python3
+import sys
 
-&lt;<span class="xml-tag">groupId</span>&gt;sn.ehmd&lt;/<span class="xml-tag">groupId</span>&gt;
-&lt;<span class="xml-tag">artifactId</span>&gt;totalSales&lt;/<span class="xml-tag">artifactId</span>&gt;
-&lt;<span class="xml-tag">version</span>&gt;1.0-SNAPSHOT&lt;/<span class="xml-tag">version</span>&gt;
+for line in sys.stdin:
+    line = line.strip()
+    if not line:
+        continue
+    fields = line.split("\t")
+    if len(fields) &lt; 5:
+        continue
+    try:
+        city = fields[2].strip()
+        amount = float(fields[4].strip())
+        print(f"{city}\t{amount}")
+    except (ValueError, IndexError):
+        print(f"Erreur parsing : {line}", file=sys.stderr)</pre>
 
-&lt;<span class="xml-tag">properties</span>&gt;
-    &lt;<span class="xml-tag">maven.compiler.source</span>&gt;8&lt;/<span class="xml-tag">maven.compiler.source</span>&gt;
-    &lt;<span class="xml-tag">maven.compiler.target</span>&gt;8&lt;/<span class="xml-tag">maven.compiler.target</span>&gt;
-    &lt;<span class="xml-tag">project.build.sourceEncoding</span>&gt;UTF-8&lt;/<span class="xml-tag">project.build.sourceEncoding</span>&gt;
+  <h3>11.4 Reducer commun — somme par clé</h3>
+  <p>Fichier : <code>mapreduce/python/common/reducer_sum.py</code> (réutilisé pour les jobs « CA »).</p>
+  <pre class="python">#!/usr/bin/env python3
+import sys
 
-&lt;/<span class="xml-tag">properties</span>&gt;
-&lt;<span class="xml-tag">dependencies</span>&gt;
-    <span class="xml-com">&lt;!-- https://mvnrepository.com/artifact/org.apache.hadoop/hadoop-common --&gt;</span>
-    &lt;<span class="xml-tag">dependency</span>&gt;
-        &lt;<span class="xml-tag">groupId</span>&gt;org.apache.hadoop&lt;/<span class="xml-tag">groupId</span>&gt;
-        &lt;<span class="xml-tag">artifactId</span>&gt;hadoop-common&lt;/<span class="xml-tag">artifactId</span>&gt;
-        &lt;<span class="xml-tag">version</span>&gt;3.3.6&lt;/<span class="xml-tag">version</span>&gt;
-    &lt;/<span class="xml-tag">dependency</span>&gt;
-    <span class="xml-com">&lt;!-- https://mvnrepository.com/artifact/org.apache.hadoop/hadoop-mapreduce-client-core --&gt;</span>
-    &lt;<span class="xml-tag">dependency</span>&gt;
-        &lt;<span class="xml-tag">groupId</span>&gt;org.apache.hadoop&lt;/<span class="xml-tag">groupId</span>&gt;
-        &lt;<span class="xml-tag">artifactId</span>&gt;hadoop-mapreduce-client-core&lt;/<span class="xml-tag">artifactId</span>&gt;
-        &lt;<span class="xml-tag">version</span>&gt;3.3.6&lt;/<span class="xml-tag">version</span>&gt;
-    &lt;/<span class="xml-tag">dependency</span>&gt;
-    <span class="xml-com">&lt;!-- https://mvnrepository.com/artifact/org.apache.hadoop/hadoop-hdfs --&gt;</span>
-    &lt;<span class="xml-tag">dependency</span>&gt;
-        &lt;<span class="xml-tag">groupId</span>&gt;org.apache.hadoop&lt;/<span class="xml-tag">groupId</span>&gt;
-        &lt;<span class="xml-tag">artifactId</span>&gt;hadoop-hdfs&lt;/<span class="xml-tag">artifactId</span>&gt;
-        &lt;<span class="xml-tag">version</span>&gt;3.3.6&lt;/<span class="xml-tag">version</span>&gt;
-    &lt;/<span class="xml-tag">dependency</span>&gt;
-    <span class="xml-com">&lt;!-- https://mvnrepository.com/artifact/org.apache.hadoop/hadoop-mapreduce-client-common --&gt;</span>
-    &lt;<span class="xml-tag">dependency</span>&gt;
-        &lt;<span class="xml-tag">groupId</span>&gt;org.apache.hadoop&lt;/<span class="xml-tag">groupId</span>&gt;
-        &lt;<span class="xml-tag">artifactId</span>&gt;hadoop-mapreduce-client-common&lt;/<span class="xml-tag">artifactId</span>&gt;
-        &lt;<span class="xml-tag">version</span>&gt;3.3.6&lt;/<span class="xml-tag">version</span>&gt;
-    &lt;/<span class="xml-tag">dependency</span>&gt;
-    <span class="xml-com">&lt;!-- https://mvnrepository.com/artifact/org.apache.hadoop/hadoop-mapreduce-client-jobclient --&gt;</span>
-    &lt;<span class="xml-tag">dependency</span>&gt;
-        &lt;<span class="xml-tag">groupId</span>&gt;org.apache.hadoop&lt;/<span class="xml-tag">groupId</span>&gt;
-        &lt;<span class="xml-tag">artifactId</span>&gt;hadoop-mapreduce-client-jobclient&lt;/<span class="xml-tag">artifactId</span>&gt;
-        &lt;<span class="xml-tag">version</span>&gt;3.3.6&lt;/<span class="xml-tag">version</span>&gt;
-    &lt;/<span class="xml-tag">dependency</span>&gt;
-&lt;/<span class="xml-tag">dependencies</span>&gt;
-&lt;/<span class="xml-tag">project</span>&gt;</pre>
+current_key = None
+current_sum = 0.0
 
-  <h3>11.4 TotalSalesByCity.java</h3>
-  <pre class="java"><span class="ij-kw">package</span> sn.ehmd;
+for line in sys.stdin:
+    line = line.strip()
+    if not line:
+        continue
+    parts = line.split("\t", 1)
+    if len(parts) != 2:
+        continue
+    key, value_str = parts[0], parts[1]
+    try:
+        value = float(value_str)
+    except ValueError:
+        continue
+    if current_key == key:
+        current_sum += value
+    else:
+        if current_key is not None:
+            print(f"{current_key}\t{current_sum}")
+        current_key = key
+        current_sum = value
 
-<span class="ij-kw">import</span> org.apache.hadoop.conf.<span class="ij-cls">Configuration</span>;
-<span class="ij-kw">import</span> org.apache.hadoop.fs.<span class="ij-cls">Path</span>;
-<span class="ij-kw">import</span> org.apache.hadoop.io.<span class="ij-cls">DoubleWritable</span>;
-<span class="ij-kw">import</span> org.apache.hadoop.io.<span class="ij-cls">LongWritable</span>;
-<span class="ij-kw">import</span> org.apache.hadoop.io.<span class="ij-cls">Text</span>;
-<span class="ij-kw">import</span> org.apache.hadoop.mapreduce.<span class="ij-cls">Job</span>;
-<span class="ij-kw">import</span> org.apache.hadoop.mapreduce.<span class="ij-cls">Mapper</span>;
-<span class="ij-kw">import</span> org.apache.hadoop.mapreduce.<span class="ij-cls">Reducer</span>;
-<span class="ij-kw">import</span> org.apache.hadoop.mapreduce.lib.input.<span class="ij-cls">FileInputFormat</span>;
-<span class="ij-kw">import</span> org.apache.hadoop.mapreduce.lib.output.<span class="ij-cls">FileOutputFormat</span>;
+if current_key is not None:
+    print(f"{current_key}\t{current_sum}")</pre>
 
-<span class="ij-kw">import</span> java.io.<span class="ij-cls">IOException</span>;
-
-<span class="ij-kw">public</span> <span class="ij-kw">class</span> <span class="ij-cls">TotalSalesByCity</span> {
-    <span class="ij-kw">public</span> <span class="ij-kw">static</span> <span class="ij-kw">class</span> <span class="ij-cls">SalesMapper</span> <span class="ij-kw">extends</span> <span class="ij-cls">Mapper</span>&lt;<span class="ij-cls">LongWritable</span>, <span class="ij-cls">Text</span>, <span class="ij-cls">Text</span>, <span class="ij-cls">DoubleWritable</span>&gt; {
-        <span class="ij-kw">private</span> <span class="ij-kw">final</span> <span class="ij-cls">Text</span> <span class="ij-var">city</span> = <span class="ij-kw">new</span> <span class="ij-cls">Text</span>();
-        <span class="ij-kw">private</span> <span class="ij-kw">final</span> <span class="ij-cls">DoubleWritable</span> <span class="ij-var">amount</span> = <span class="ij-kw">new</span> <span class="ij-cls">DoubleWritable</span>();
-
-        <span class="ij-kw">public</span> <span class="ij-kw">void</span> <span class="ij-met">map</span>(<span class="ij-cls">LongWritable</span> <span class="ij-var">key</span>, <span class="ij-cls">Text</span> <span class="ij-var">value</span>, <span class="ij-cls">Context</span> <span class="ij-var">context</span>) <span class="ij-kw">throws</span> <span class="ij-cls">IOException</span>, <span class="ij-cls">InterruptedException</span> {
-            <span class="ij-cls">String</span> <span class="ij-var">line</span> = <span class="ij-var">value</span>.<span class="ij-met">toString</span>().<span class="ij-met">trim</span>();
-            <span class="ij-kw">if</span> (<span class="ij-var">line</span>.<span class="ij-met">isEmpty</span>()) <span class="ij-kw">return</span>;
-            <span class="ij-cls">String</span>[] <span class="ij-var">fields</span> = <span class="ij-var">line</span>.<span class="ij-met">split</span>(<span class="ij-str">"\t"</span>);
-            <span class="ij-kw">if</span> (<span class="ij-var">fields</span>.length &gt;= <span class="ij-num">5</span>) {
-                <span class="ij-kw">try</span> {
-                    <span class="ij-var">city</span>.<span class="ij-met">set</span>(<span class="ij-var">fields</span>[<span class="ij-num">2</span>].<span class="ij-met">trim</span>());
-                    <span class="ij-var">amount</span>.<span class="ij-met">set</span>(<span class="ij-cls">Double</span>.<span class="ij-met">parseDouble</span>(<span class="ij-var">fields</span>[<span class="ij-num">4</span>].<span class="ij-met">trim</span>()));
-                    <span class="ij-var">context</span>.<span class="ij-met">write</span>(<span class="ij-var">city</span>, <span class="ij-var">amount</span>);
-                } <span class="ij-kw">catch</span> (<span class="ij-cls">Exception</span> <span class="ij-var">e</span>) {
-                    <span class="ij-cls">System</span>.<span class="ij-var">err</span>.<span class="ij-met">println</span>(<span class="ij-str">"Erreur parsing : "</span> + <span class="ij-var">line</span>);
-                }
-            }
-        }
-    }
-
-    <span class="ij-kw">public</span> <span class="ij-kw">static</span> <span class="ij-kw">class</span> <span class="ij-cls">SalesReducer</span> <span class="ij-kw">extends</span> <span class="ij-cls">Reducer</span>&lt;<span class="ij-cls">Text</span>, <span class="ij-cls">DoubleWritable</span>, <span class="ij-cls">Text</span>, <span class="ij-cls">DoubleWritable</span>&gt; {
-        <span class="ij-kw">private</span> <span class="ij-kw">final</span> <span class="ij-cls">DoubleWritable</span> <span class="ij-var">total</span> = <span class="ij-kw">new</span> <span class="ij-cls">DoubleWritable</span>();
-        <span class="ij-kw">public</span> <span class="ij-kw">void</span> <span class="ij-met">reduce</span>(<span class="ij-cls">Text</span> <span class="ij-var">key</span>, <span class="ij-cls">Iterable</span>&lt;<span class="ij-cls">DoubleWritable</span>&gt; <span class="ij-var">values</span>, <span class="ij-cls">Context</span> <span class="ij-var">context</span>) <span class="ij-kw">throws</span> <span class="ij-cls">IOException</span>, <span class="ij-cls">InterruptedException</span> {
-            <span class="ij-kw">double</span> <span class="ij-var">sum</span> = <span class="ij-num">0.0</span>;
-            <span class="ij-kw">for</span> (<span class="ij-cls">DoubleWritable</span> <span class="ij-var">val</span> : <span class="ij-var">values</span>) <span class="ij-var">sum</span> += <span class="ij-var">val</span>.<span class="ij-met">get</span>();
-            <span class="ij-var">total</span>.<span class="ij-met">set</span>(<span class="ij-var">sum</span>);
-            <span class="ij-var">context</span>.<span class="ij-met">write</span>(<span class="ij-var">key</span>, <span class="ij-var">total</span>);
-        }
-    }
-
-    <span class="ij-kw">public</span> <span class="ij-kw">static</span> <span class="ij-kw">void</span> <span class="ij-met">main</span>(<span class="ij-cls">String</span>[] <span class="ij-var">args</span>) <span class="ij-kw">throws</span> <span class="ij-cls">Exception</span> {
-        <span class="ij-cls">Configuration</span> <span class="ij-var">conf</span> = <span class="ij-kw">new</span> <span class="ij-cls">Configuration</span>();
-        <span class="ij-cls">Job</span> <span class="ij-var">job</span> = <span class="ij-cls">Job</span>.<span class="ij-met">getInstance</span>(<span class="ij-var">conf</span>, <span class="ij-str">"Total CA par ville"</span>);
-        <span class="ij-var">job</span>.<span class="ij-met">setJarByClass</span>(<span class="ij-cls">TotalSalesByCity</span>.<span class="ij-kw">class</span>);
-        <span class="ij-var">job</span>.<span class="ij-met">setMapperClass</span>(<span class="ij-cls">SalesMapper</span>.<span class="ij-kw">class</span>);
-        <span class="ij-var">job</span>.<span class="ij-met">setReducerClass</span>(<span class="ij-cls">SalesReducer</span>.<span class="ij-kw">class</span>);
-        <span class="ij-var">job</span>.<span class="ij-met">setOutputKeyClass</span>(<span class="ij-cls">Text</span>.<span class="ij-kw">class</span>);
-        <span class="ij-var">job</span>.<span class="ij-met">setOutputValueClass</span>(<span class="ij-cls">DoubleWritable</span>.<span class="ij-kw">class</span>);
-        <span class="ij-cls">FileInputFormat</span>.<span class="ij-met">addInputPath</span>(<span class="ij-var">job</span>, <span class="ij-kw">new</span> <span class="ij-cls">Path</span>(<span class="ij-var">args</span>[<span class="ij-num">0</span>]));
-        <span class="ij-cls">FileOutputFormat</span>.<span class="ij-met">setOutputPath</span>(<span class="ij-var">job</span>, <span class="ij-kw">new</span> <span class="ij-cls">Path</span>(<span class="ij-var">args</span>[<span class="ij-num">1</span>]));
-        <span class="ij-cls">System</span>.<span class="ij-met">exit</span>(<span class="ij-var">job</span>.<span class="ij-met">waitForCompletion</span>(<span class="ij-kw">true</span>) ? <span class="ij-num">0</span> : <span class="ij-num">1</span>);
-    }
-}</pre>
-
-  <h3>11.5 Compilation et exécution</h3>
-  <pre>mvn clean package
+  <h3>11.5 Exécution Hadoop Streaming</h3>
+  <pre>STREAM_JAR=$(find "$HADOOP_HOME" -name 'hadoop-streaming*.jar' | head -1)
 
 hdfs dfs -mkdir -p /input
-hdfs dfs -put purchases.txt /input/
+hdfs dfs -put -f purchases.txt /input/
+hdfs dfs -rm -r -f /output-ca-ville
 
-hadoop jar target/totalSales-1.0-SNAPSHOT.jar sn.ehmd.TotalSalesByCity /input/purchases.txt /output-ca
+hadoop jar "$STREAM_JAR" \
+  -files mapreduce/python/total_sales_by_city/mapper.py,mapreduce/python/common/reducer_sum.py \
+  -mapper mapper.py \
+  -reducer reducer_sum.py \
+  -input /input/purchases.txt \
+  -output /output-ca-ville \
+  -numReduceTasks 1
 
-hdfs dfs -cat /output-ca/part-r-00000</pre>
+hdfs dfs -cat /output-ca-ville/part-*</pre>
 
   <h3>11.6 Analyses complémentaires (même jeu de données)</h3>
-  <p>Après le job <strong>TotalSalesByCity</strong> (CA total par ville), vous réutilisez le <strong>même</strong> fichier <code>purchases.txt</code> en entrée HDFS. Chaque analyse consiste à adapter le couple <strong>clé / valeur</strong> émis par le mapper (et si besoin le type de la valeur) tout en conservant le principe d’<strong>agrégation par clé</strong> dans le reducer. Vous interprétez ensuite les sorties produites sur le cluster.</p>
+  <p>Après le job <strong>CA par ville</strong>, réutilisez <code>/input/purchases.txt</code> avec les autres mappers du dépôt et le reducer adapté. Voir aussi <code>mapreduce/python/README.md</code>.</p>
   <p>Rappel sur les champs (séparateur tabulation <code>\t</code>) : date, heure, <strong>ville</strong> (index 2), <strong>catégorie</strong> (index 3), <strong>montant</strong> (index 4), <strong>moyen de paiement</strong> (index 5).</p>
 
   <div class="box box-info">
@@ -624,7 +576,7 @@ hdfs dfs -cat /output-ca/part-r-00000</pre>
 
   <h4>Analyse 1 — Chiffre d’affaires total par moyen de paiement</h4>
   <p><strong>Objectif :</strong> agréger le CA par type de carte ou paiement (Visa, MasterCard, Cash, Amex, Discover, etc.).</p>
-  <p><strong>Travail attendu :</strong> job MapReduce dans lequel le mapper émet la paire <strong>(moyen de paiement, montant)</strong> et le reducer additionne les montants pour chaque moyen de paiement (même logique que le CA par ville, autre clé). Exécution sur <code>/input/purchases.txt</code>.</p>
+  <p><strong>Travail attendu :</strong> exécuter le job avec <code>mapreduce/python/total_sales_by_payment/mapper.py</code> et <code>common/reducer_sum.py</code>, sortie HDFS <code>/output-ca-paiement</code>.</p>
   <p><strong>Livrables :</strong></p>
   <ul>
     <li>copie d’écran ou extrait texte de la sortie (<code>hdfs dfs -cat</code> sur un fichier <code>part-r-*</code> du répertoire de sortie choisi) ;</li>
@@ -633,7 +585,7 @@ hdfs dfs -cat /output-ca/part-r-00000</pre>
 
   <h4>Analyse 2 — Chiffre d’affaires total par catégorie de produit</h4>
   <p><strong>Objectif :</strong> agréger le CA par catégorie (ex. Toys, DVDs, Men’s Clothing, …).</p>
-  <p><strong>Travail attendu :</strong> mapper qui émet <strong>(catégorie, montant)</strong> ; reducer par somme des montants par catégorie.</p>
+  <p><strong>Travail attendu :</strong> exécuter <code>mapreduce/python/total_sales_by_category/mapper.py</code> + <code>reducer_sum.py</code>, sortie <code>/output-ca-categorie</code>.</p>
   <p><strong>Livrables :</strong></p>
   <ul>
     <li>sortie HDFS du job ;</li>
@@ -642,7 +594,7 @@ hdfs dfs -cat /output-ca/part-r-00000</pre>
 
   <h4>Analyse 3 — Nombre de transactions par ville</h4>
   <p><strong>Objectif :</strong> compter combien de lignes (transactions) existent par ville. Sur le fichier du TP, une ville n’apparaît qu’une fois ; le pattern reste utile pour des jeux plus volumineux où une même ville se répète.</p>
-  <p><strong>Travail attendu :</strong> mapper qui émet <strong>(ville, 1)</strong> (valeur entière ou réelle « 1 » selon le type choisi) ; reducer qui <strong>somme</strong> ces valeurs par ville (la somme représente le nombre de transactions).</p>
+  <p><strong>Travail attendu :</strong> exécuter <code>mapreduce/python/transaction_count_by_city/mapper.py</code> + <code>common/reducer_count.py</code>, sortie <code>/output-nb-par-ville</code>.</p>
   <p><strong>Livrables :</strong></p>
   <ul>
     <li>sortie HDFS du job ;</li>
@@ -653,6 +605,6 @@ hdfs dfs -cat /output-ca/part-r-00000</pre>
     <strong>Félicitations !</strong> Vous avez déployé un cluster Hadoop distribué et exécuté un job MapReduce métier.
   </div>
 
-  <div class="footer">ISI — Institut Supérieur d'Informatique | Cours : Big Data &amp; Analyse de données | TP N°2 — Année universitaire 2025-2026</div>
+  <div class="footer">Colombe Academy of Technology (CAT) | Cours : Big Data &amp; Analyse de données | Master Data Science | TP N°2 — Année universitaire 2025-2026</div>
 </body>
 </html>

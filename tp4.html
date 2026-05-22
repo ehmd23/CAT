@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TP4 - Apache Hive sur HDFS avec Hue (Docker) - ISI</title>
+  <title>TP4 - Apache Hive sur HDFS avec Hue (Docker) - CAT</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     @page { size: A4 portrait; margin: 2.5cm; }
     :root {
-      --primary: #1a3a5c;
-      --primary-2: #2c5282;
+      --primary: #0d2d52;
+      --primary-2: #1e5a8a;
       --border: #d8e3f0;
       --text: #1f2937;
       --muted: #6b7280;
@@ -344,7 +344,7 @@
 
   <div class="cover-line">
     <div class="logo-container">
-      <img src="logo.jpg" alt="Logo ISI" class="logo">
+      <img src="LOGO-CAT2.png" alt="Logo CAT" class="logo">
     </div>
 
     <h1>
@@ -359,7 +359,7 @@
     </div>
   </div>
 
-  <div class="subtitle">Cours : Big Data &amp; Analyse de données | Niveau : Licence 3 IAGE</div>
+  <div class="subtitle">Colombe Academy of Technology (CAT) | Cours : Big Data &amp; Analyse de données | Niveau : Master Data Science</div>
   <div class="meta-info">
     Version du document : 1.3 — Apache Hive <span class="badge badge-hive">4.2.0</span>
     Hadoop <span class="badge badge-hadoop">3.2.1</span>
@@ -377,7 +377,7 @@
       <li>comprendre le rôle du <strong>metastore</strong> (ici backed par <strong>PostgreSQL</strong>) et celui de <strong>HiveServer2</strong> pour l'exécution de requêtes SQL ;</li>
       <li>préparer le <strong>warehouse</strong> Hive sur HDFS et <strong>charger</strong> des fichiers texte (TSV ou CSV) ;</li>
       <li>créer des <strong>tables</strong> Hive (gérées ou externes) et exécuter des requêtes d'<strong>agrégation</strong> et de filtrage ;</li>
-      <li>(bonus) exprimer en <strong>HiveQL</strong> une logique équivalente au job MapReduce <em>TotalSalesByCategory</em> du TP2.</li>
+      <li>(bonus) exprimer en <strong>HiveQL</strong> une logique équivalente au job Python <code>total_sales_by_category</code> du TP2 (<code>mapreduce/python/</code>).</li>
     </ul>
     <p>Les fichiers de référence du dépôt pour ce TP se trouvent sous <code>tp4/hadoop-hive-hue/</code> : <code>docker-compose.yml</code>, <code>hue/hue.ini</code> et <code>Dockerfile.hive</code>. Leur <strong>contenu intégral</strong> est également reproduit en <strong>section 4</strong> (copie à maintenir alignée sur le dépôt).</p>
 
@@ -871,7 +871,7 @@ FROM retail_db.purchases_hive_ext
 GROUP BY city
 ORDER BY total_ca DESC;</code></pre>
 
-    <p><strong>2. CA total par catégorie</strong> (équivalent logique de <code>TotalSalesByCategory</code>)</p>
+    <p><strong>2. CA total par catégorie</strong> (équivalent logique de <code>mapreduce/python/total_sales_by_category/mapper.py</code>)</p>
 <pre><code class="language-sql">SELECT category, ROUND(SUM(amount), 2) AS total_ca
 FROM retail_db.purchases_hive_ext
 GROUP BY category
@@ -915,7 +915,7 @@ ORDER BY total_ca_matin DESC
 LIMIT 10;</code></pre>
 
     <h3>9.4 Bonus — Comparaison avec le job MapReduce</h3>
-    <p>Le job Java <code>TotalSalesByCategory.java</code> agrège la somme des montants par catégorie. Comparez son résultat avec la requête HQL de la section 9.3.2.</p>
+    <p>Le job Python Hadoop Streaming <code>mapreduce/python/total_sales_by_category/</code> (mapper + <code>common/reducer_sum.py</code>) agrège la somme des montants par catégorie. Comparez son résultat avec la requête HQL de la section 9.3.2.</p>
 
     <hr>
 
@@ -966,10 +966,10 @@ docker logs hive-server2 --tail=80</code></pre>
 
     <hr>
 
-    <p style="text-align:center; font-style:italic; color: var(--muted);">ISI — Institut supérieur d'informatique — Big Data et analyse de données — TP n°4</p>
+    <p style="text-align:center; font-style:italic; color: var(--muted);">Colombe Academy of Technology (CAT) — Big Data et analyse de données — Master Data Science — TP n°4</p>
   </article>
 
-  <div class="footer">ISI — Institut Supérieur d'Informatique | Cours : Big Data &amp; Analyse de données | TP N°4 — Année universitaire 2025-2026</div>
+  <div class="footer">Colombe Academy of Technology (CAT) | Cours : Big Data &amp; Analyse de données | Master Data Science | TP N°4 — Année universitaire 2025-2026</div>
 
   <!-- Prism.js : coloration syntaxique (variables/contenus) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism-core.min.js"></script>

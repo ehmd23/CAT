@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TP3 - Déploiement d’un cluster Hadoop 4 nœuds sur AWS EC2 - ISI</title>
+  <title>TP3 - Déploiement d’un cluster Hadoop 4 nœuds sur AWS EC2 - CAT</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     @page { size: A4 portrait; margin: 2.5cm; }
     :root {
-      --primary: #1a3a5c;
-      --primary-2: #2c5282;
+      --primary: #0d2d52;
+      --primary-2: #1e5a8a;
+      --code-python: #3776ab;
       --border: #d8e3f0;
       --text: #1f2937;
       --muted: #6b7280;
@@ -100,8 +101,9 @@
       vertical-align: middle;
       margin-left: 5px;
     }
-    .badge-hadoop { background-color: #e67e22; }
-    .badge-java { background-color: #e74c3c; }
+    .badge-hadoop { background-color: #2b7cd3; }
+    .badge-python { background-color: #3776ab; }
+    .badge-java { background-color: #6b7280; }
     .badge-ubuntu { background-color: #27ae60; }
     .badge-aws { background-color: #111827; }
     article { max-width: 100%; }
@@ -155,6 +157,9 @@
     }
     pre:has(code.language-java) {
       border-left-color: var(--code-java);
+    }
+    pre:has(code.language-python) {
+      border-left-color: var(--code-python);
     }
     pre:has(code:not([class*="language-"])) {
       border-left-color: var(--code-plain);
@@ -214,7 +219,7 @@
 
   <div class="cover-line">
     <div class="logo-container">
-      <img src="logo.jpg" alt="Logo ISI" class="logo">
+      <img src="LOGO-CAT2.png" alt="Logo CAT" class="logo">
     </div>
 
     <h1>
@@ -229,10 +234,11 @@
     </div>
   </div>
 
-  <div class="subtitle">Cours : Big Data &amp; Analyse de données | Niveau : Licence 3 IAGE</div>
+  <div class="subtitle">Colombe Academy of Technology (CAT) | Cours : Big Data &amp; Analyse de données | Niveau : Master Data Science</div>
   <div class="meta-info">
-    Version du document : 1.0 — Hadoop <span class="badge badge-hadoop">3.4.3</span>
-    Java <span class="badge badge-java">21</span>
+    Version du document : 2.0 — Hadoop <span class="badge badge-hadoop">3.4.3</span>
+    Python <span class="badge badge-python">3</span>
+    Java <span class="badge badge-java">21</span> (runtime Hadoop)
     Ubuntu <span class="badge badge-ubuntu">24.04 LTS</span>
     AWS <span class="badge badge-aws">EC2</span>
   </div>
@@ -242,7 +248,7 @@
   <article>
     <h2>TP : Déploiement d’un cluster Hadoop 4 nœuds sur AWS EC2</h2>
 <p><strong>Objectif</strong> : Installer un cluster Hadoop complet (NameNode + 3 DataNodes) avec YARN et exécuter un job MapReduce de calcul du Chiffre d’Affaires par ville.</p>
-<p><strong>Technologies</strong> : Hadoop 3.4.3, Java 21, Ubuntu 24.04 LTS</p>
+<p><strong>Technologies</strong> : Hadoop 3.4.3, Python 3 (Hadoop Streaming), OpenJDK 21 (runtime), Ubuntu 24.04 LTS</p>
 <hr />
 <h2>Étape 0 : Lancement des instances EC2 et Security Group</h2>
 <p>1. Dans la console AWS EC2, lancez <strong>4 instances</strong> avec les paramètres suivants :<br />
@@ -473,147 +479,30 @@ hdfs dfsadmin -report
 <li>YARN : http://&lt;Public-IP-du-master&gt;:8088</li>
 </ul>
 <hr />
-<h2>Étape 10 : Job MapReduce – Calcul du CA par ville</h2>
-<p>Créez le projet Maven :</p>
-<pre><code class="language-bash">mvn archetype:generate -DgroupId=sn.ehmd -DartifactId=ca-par-ville -DarchetypeArtifactId=maven-archetype-quickstart -DinteractiveMode=false  
-cd ca-par-ville  
+<h2>Étape 10 : Job MapReduce – Calcul du CA par ville (Python / Hadoop Streaming)</h2>
+<p>Copiez le dossier <code>mapreduce/python/</code> du dépôt du cours sur le master EC2, puis installez Python&nbsp;3 :</p>
+<pre><code class="language-bash">sudo apt install -y python3
+chmod +x mapreduce/python/**/*.py
 </code></pre>
-<h3>pom.xml complet</h3>
-<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;  
-&lt;project xmlns=&quot;http://maven.apache.org/POM/4.0.0&quot;  
-         xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;  
-         xsi:schemaLocation=&quot;http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd&quot;&gt;
+<p>Scripts utilisés : <code>mapreduce/python/total_sales_by_city/mapper.py</code> et <code>mapreduce/python/common/reducer_sum.py</code>. Voir <a href="tp2.html">TP2 section 11</a> pour le détail des scripts et <code>mapreduce/python/README.md</code>.</p>
+<p><strong>Exécution</strong> :</p>
+<pre><code class="language-bash">STREAM_JAR=$(find "$HADOOP_HOME" -name 'hadoop-streaming*.jar' | head -1)
 
-    &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;  
-    &lt;groupId&gt;sn.ehmd&lt;/groupId&gt;  
-    &lt;artifactId&gt;ca-par-ville&lt;/artifactId&gt;  
-    &lt;version&gt;1.0-SNAPSHOT&lt;/version&gt;
+hdfs dfs -mkdir -p /input
+hdfs dfs -put -f purchases.txt /input/
+hdfs dfs -rm -r -f /output-ca-ville
 
-    &lt;properties&gt;  
-        &lt;maven.compiler.source&gt;21&lt;/maven.compiler.source&gt;  
-        &lt;maven.compiler.target&gt;21&lt;/maven.compiler.target&gt;  
-        &lt;project.build.sourceEncoding&gt;UTF-8&lt;/project.build.sourceEncoding&gt;  
-        &lt;hadoop.version&gt;3.4.3&lt;/hadoop.version&gt;  
-    &lt;/properties&gt;
+hadoop jar "$STREAM_JAR" \
+  -files mapreduce/python/total_sales_by_city/mapper.py,mapreduce/python/common/reducer_sum.py \
+  -mapper mapper.py \
+  -reducer reducer_sum.py \
+  -input /input/purchases.txt \
+  -output /output-ca-ville \
+  -numReduceTasks 1
 
-    &lt;dependencies&gt;  
-        &lt;dependency&gt;  
-            &lt;groupId&gt;org.apache.hadoop&lt;/groupId&gt;  
-            &lt;artifactId&gt;hadoop-client&lt;/artifactId&gt;  
-            &lt;version&gt;${hadoop.version}&lt;/version&gt;  
-        &lt;/dependency&gt;  
-    &lt;/dependencies&gt;
-
-    &lt;build&gt;  
-        &lt;plugins&gt;  
-            &lt;plugin&gt;  
-                &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;  
-                &lt;artifactId&gt;maven-shade-plugin&lt;/artifactId&gt;  
-                &lt;version&gt;3.5.0&lt;/version&gt;  
-                &lt;executions&gt;  
-                    &lt;execution&gt;  
-                        &lt;phase&gt;package&lt;/phase&gt;  
-                        &lt;goals&gt;  
-                            &lt;goal&gt;shade&lt;/goal&gt;  
-                        &lt;/goals&gt;  
-                        &lt;configuration&gt;  
-                            &lt;transformers&gt;  
-                                &lt;transformer implementation=&quot;org.apache.maven.plugins.shade.resource.ManifestResourceTransformer&quot;&gt;  
-                                    &lt;mainClass&gt;sn.ehmd.TotalSalesByCity&lt;/mainClass&gt;  
-                                &lt;/transformer&gt;  
-                            &lt;/transformers&gt;  
-                        &lt;/configuration&gt;  
-                    &lt;/execution&gt;  
-                &lt;/executions&gt;  
-            &lt;/plugin&gt;  
-        &lt;/plugins&gt;  
-    &lt;/build&gt;  
-&lt;/project&gt;  
+hdfs dfs -cat /output-ca-ville/part-*
 </code></pre>
-<h3>TotalSalesByCity.java</h3>
-<pre><code class="language-java">package sn.ehmd;
-
-import org.apache.hadoop.conf.Configuration;  
-import org.apache.hadoop.fs.Path;  
-import org.apache.hadoop.io.DoubleWritable;  
-import org.apache.hadoop.io.LongWritable;  
-import org.apache.hadoop.io.Text;  
-import org.apache.hadoop.mapreduce.Job;  
-import org.apache.hadoop.mapreduce.Mapper;  
-import org.apache.hadoop.mapreduce.Reducer;  
-import org.apache.hadoop.mapreduce.lib.input.FileInputFormat;  
-import org.apache.hadoop.mapreduce.lib.output.FileOutputFormat;
-
-import java.io.IOException;
-
-public class TotalSalesByCity {
-
-    public static class SalesMapper extends Mapper&lt;LongWritable, Text, Text, DoubleWritable&gt; {  
-        private final Text city \= new Text();  
-        private final DoubleWritable amount \= new DoubleWritable();
-
-        public void map(LongWritable key, Text value, Context context) throws IOException, InterruptedException {  
-            String line \= value.toString().trim();  
-            if (line.isEmpty()) return;
-
-            String\[\] fields \= line.split(&quot;,&quot;);  
-            if (fields.length &gt;= 2) {  
-                try {  
-                    String cityName \= fields\[0\].trim();  
-                    double saleAmount \= Double.parseDouble(fields\[1\].trim());
-
-                    city.set(cityName);  
-                    amount.set(saleAmount);  
-                    context.write(city, amount);  
-                } catch (NumberFormatException e) {  
-                    System.err.println(&quot;Erreur parsing ligne: &quot; + line);  
-                }  
-            }  
-        }  
-    }
-
-    public static class SalesReducer extends Reducer&lt;Text, DoubleWritable, Text, DoubleWritable&gt; {  
-        private final DoubleWritable total \= new DoubleWritable();
-
-        public void reduce(Text key, Iterable&lt;DoubleWritable&gt; values, Context context)  
-                throws IOException, InterruptedException {  
-            double sum \= 0.0;  
-            for (DoubleWritable val : values) {  
-                sum += val.get();  
-            }  
-            total.set(sum);  
-            context.write(key, total);  
-        }  
-    }
-
-    public static void main(String\[\] args) throws Exception {  
-        Configuration conf \= new Configuration();  
-        Job job \= Job.getInstance(conf, &quot;Total CA par ville&quot;);
-
-        job.setJarByClass(TotalSalesByCity.class);  
-        job.setMapperClass(SalesMapper.class);  
-        job.setReducerClass(SalesReducer.class);
-
-        job.setOutputKeyClass(Text.class);  
-        job.setOutputValueClass(DoubleWritable.class);
-
-        FileInputFormat.addInputPath(job, new Path(args\[0\]));  
-        FileOutputFormat.setOutputPath(job, new Path(args\[1\]));
-
-        System.exit(job.waitForCompletion(true) ? 0 : 1);  
-    }  
-}  
-</code></pre>
-<p><strong>Compilation et exécution</strong> :</p>
-<pre><code class="language-bash">mvn clean package
-
-hdfs dfs -mkdir -p /input  
-hdfs dfs -put purchases.txt /input/
-
-hadoop jar target/ca-par-ville-1.0-SNAPSHOT.jar sn.ehmd.TotalSalesByCity /input/purchases.txt /output-ca
-
-hdfs dfs -cat /output-ca/part-r-00000  
-</code></pre>
+<p>Les analyses complémentaires (CA par paiement, catégorie, comptage par ville) sont décrites dans le <a href="tp2.html">TP2 section 11.6</a> avec les scripts correspondants du dépôt.</p>
 <hr />
 <p><strong>Fin du TP</strong></p>
 <p>Commandes utiles :<br />
@@ -621,6 +510,6 @@ hdfs dfs -cat /output-ca/part-r-00000
 - Redémarrage : <code>start-dfs.sh &amp;&amp; start-yarn.sh</code></p>
   </article>
 
-  <div class="footer">ISI — Institut Supérieur d'Informatique | Cours : Big Data &amp; Analyse de données | TP N°3 — Année universitaire 2025-2026</div>
+  <div class="footer">Colombe Academy of Technology (CAT) | Cours : Big Data &amp; Analyse de données | Master Data Science | TP N°3 — Année universitaire 2025-2026</div>
 </body>
 </html>
